@@ -32,7 +32,7 @@ public class UserController {
     @Autowired
     AccountService accountService;
 
-    @Value("${vbs.admin.code:Secret}")
+    @Value("${vbs.admin.code}")
     String adminCode;
 
     @PostMapping("/register")
