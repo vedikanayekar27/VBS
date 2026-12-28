@@ -4,15 +4,14 @@ import com.vbs.demo.models.User;
 import com.vbs.demo.repositories.UserRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.HexFormat;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
 
 @Service
 public class AccountService {
@@ -20,15 +19,13 @@ public class AccountService {
     @Autowired
     UserRepo userRepo;
 
+    private final PasswordEncoder passwordEncoder =
+            new BCryptPasswordEncoder();
+
     private final SecureRandom rnd = new SecureRandom();
 
-    public String hashPin(int userId, String pin) {
-        try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            return HexFormat.of().formatHex(md.digest((userId + ":" + pin).getBytes(StandardCharsets.UTF_8)));
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+    public String encodePin(String pin) {
+        return passwordEncoder.encode(pin);
     }
 
     public void giveCard(User u) {
@@ -66,7 +63,7 @@ public class AccountService {
             long mins = Duration.between(now, u.getPinLockedUntil()).toMinutes() + 1;
             return "PIN is locked. Try again in " + mins + " min";
         }
-        if (u.getTxnPin().equals(hashPin(u.getId(), pin == null ? "" : pin))) {
+        if (passwordEncoder.matches(pin, u.getTxnPin())) {
             u.setPinAttempts(0);
             u.setPinLockedUntil(null);
             userRepo.save(u);

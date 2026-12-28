@@ -32,6 +32,7 @@ public class User {
 
     String status;
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @Column(length = 255)
     String txnPin;
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     Integer pinAttempts;

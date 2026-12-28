@@ -47,7 +47,7 @@ public class AccountController {
         String pin = String.valueOf(m.get("pin"));
         if (!pin.matches("\\d{4}")) return bad("PIN must be exactly 4 digits");
         if (u.getTxnPin() != null) return bad("PIN is already set");
-        u.setTxnPin(acc.hashPin(u.getId(), pin));
+        u.setTxnPin(acc.encodePin(pin));
         u.setPinAttempts(0);
         userRepo.save(u);
         return ResponseEntity.ok("PIN set successfully");
